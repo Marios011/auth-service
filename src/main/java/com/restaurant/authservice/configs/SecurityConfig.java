@@ -52,7 +52,7 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-    return httpSecurity.build();
+        return httpSecurity.build();
     }
 
 }
