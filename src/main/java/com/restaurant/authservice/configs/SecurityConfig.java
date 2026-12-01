@@ -28,15 +28,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity httpSecurity,
+    public JwtAuthenticationFilter jwtAuthenticationFilter(
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver handlerExceptionResolver,
             JwtService jwtService,
             UserDetailsService userDetailsService
-    ){
-        JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(handlerExceptionResolver, jwtService, userDetailsService);
+    ) {
+        return new JwtAuthenticationFilter(handlerExceptionResolver, jwtService, userDetailsService);
+    }
 
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity httpSecurity,
+            JwtAuthenticationFilter jwtAuthenticationFilter
+    ){
         httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
