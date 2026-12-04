@@ -9,6 +9,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.restaurant.authservice.model.entities.Role;
+
 
 @Service
 public class AuthenticationService {
@@ -30,6 +32,7 @@ public class AuthenticationService {
                 .name(registerUser.getName())
                 .username(registerUser.getUsername())
                 .password(passwordEncoder.encode(registerUser.getPassword()))
+                .role(Role.WAITER)
                 .build();
         return userRepository.save(user);
     }

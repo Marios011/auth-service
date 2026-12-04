@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
@@ -36,6 +37,7 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
+
     @UpdateTimestamp
     @Column(updatable = false , name = "created_at")
     private Date createdAt;
@@ -44,9 +46,14 @@ public class User implements UserDetails {
     @Column(updatable = false , name = "updated_at")
     private Date updatedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false)
+    @Builder.Default
+    private Role role = Role.WAITER;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override
@@ -57,6 +64,9 @@ public class User implements UserDetails {
     public String getUsername() {
         return this.username;
     }
+
+
+    public Role getRole() {return this.role;}
 
     @Override
     public boolean isAccountNonExpired() {

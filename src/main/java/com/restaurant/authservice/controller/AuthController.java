@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -41,12 +42,13 @@ public class AuthController {
         User authenticatedUser = authenticationService.authenticate(loginUser);
 
         UserDto user = UserDto.builder()
-                .name(authenticatedUser.getName())
                 .username(authenticatedUser.getUsername())
+                .role(authenticatedUser.getRole().name())
                 .build();
 
 
-        String jwtToken = jwtService.generateToken(authenticatedUser);
+        String jwtToken = jwtService.generateToken(
+                Map.of("role", authenticatedUser.getRole().name()),authenticatedUser);
 
         LoginResponse loginResponse = LoginResponse.builder()
                 .user(user)
@@ -62,10 +64,11 @@ public class AuthController {
     @GetMapping("/profile")
     public ResponseEntity<UserDto> authenticatedUser(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User currentUser = (User) authentication.getPrincipal();
 
         UserDto user = UserDto.builder()
-                .username(userDetails.getUsername())
+                .username(currentUser.getUsername())
+                .role(currentUser.getRole().name())
                 .build();
 
         return ResponseEntity.ok(user);
